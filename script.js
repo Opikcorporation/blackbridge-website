@@ -209,14 +209,21 @@
 
     // --- Section Parallax ---
     var parallaxSections = document.querySelectorAll('.section-header, .highlight-number, .stat-number');
+    var parallaxTicking = false;
     window.addEventListener('scroll', function () {
-        parallaxSections.forEach(function (el) {
-            var rect = el.getBoundingClientRect();
-            if (rect.top < window.innerHeight && rect.bottom > 0) {
-                var offset = (rect.top - window.innerHeight / 2) * 0.04;
-                el.style.transform = 'translateY(' + offset + 'px)';
-            }
-        });
+        if (!parallaxTicking) {
+            parallaxTicking = true;
+            requestAnimationFrame(function () {
+                parallaxSections.forEach(function (el) {
+                    var rect = el.getBoundingClientRect();
+                    if (rect.top < window.innerHeight && rect.bottom > 0) {
+                        var offset = (rect.top - window.innerHeight / 2) * 0.04;
+                        el.style.transform = 'translateY(' + offset + 'px)';
+                    }
+                });
+                parallaxTicking = false;
+            });
+        }
     }, { passive: true });
 
     // --- Bridge cards 3D cursor effect ---
@@ -247,24 +254,31 @@
     var heroTitle = document.querySelector('.hero-title');
     var heroDesc = document.querySelector('.hero-desc');
     var vh = window.innerHeight;
+    var heroTicking = false;
 
     window.addEventListener('scroll', function () {
-        var scrollY = window.scrollY;
-        if (scrollY < vh * 1.5) {
-            var progress = scrollY / vh;
+        if (!heroTicking) {
+            heroTicking = true;
+            requestAnimationFrame(function () {
+                var scrollY = window.scrollY;
+                if (scrollY < vh * 1.5) {
+                    var progress = scrollY / vh;
 
-            if (heroTitle) {
-                var titleY = scrollY * 0.55;
-                var titleX = scrollY * 0.2;
-                var titleScale = 1 - progress * 0.45;
-                heroTitle.style.transform = 'translate(' + titleX + 'px, ' + titleY + 'px) scale(' + Math.max(titleScale, 0.4) + ')';
-                heroTitle.style.transformOrigin = 'left bottom';
-            }
+                    if (heroTitle) {
+                        var titleY = scrollY * 0.55;
+                        var titleX = scrollY * 0.2;
+                        var titleScale = 1 - progress * 0.45;
+                        heroTitle.style.transform = 'translate(' + titleX + 'px, ' + titleY + 'px) scale(' + Math.max(titleScale, 0.4) + ')';
+                        heroTitle.style.transformOrigin = 'left bottom';
+                    }
 
-            if (heroDesc) {
-                var descOpacity = 1 - Math.min(progress * 2.2, 1);
-                heroDesc.style.opacity = Math.max(descOpacity, 0);
-            }
+                    if (heroDesc) {
+                        var descOpacity = 1 - Math.min(progress * 2.2, 1);
+                        heroDesc.style.opacity = Math.max(descOpacity, 0);
+                    }
+                }
+                heroTicking = false;
+            });
         }
     }, { passive: true });
 
